@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ tenant.name }} - O365 Security Monitor{% endblock %}
+{% block page_title %}{{ tenant.name }}{% endblock %}
+{% block topbar_actions %}
+<a class="sub" href="/tenants">&larr; All tenants</a>
+{% endblock %}
+{% block content %}
+
+<div class="pane">
+    <div class="ttl">Sync Health</div>
+    {% if sync_status %}
+    <div class="section-head">
+        <span>Status:</span>
+        {{ m.sync_chip(sync_status.last_attempt_status) }}
+    </div>
+    <p class="sub" style="margin: 0;">Last attempt: <span class="mono">{{ sync_status.last_attempt_at }}</span></p>
+    <p class="sub" style="margin: 0;">Last success: <span class="mono">{{ sync_status.last_success_at or "—" }}</span></p>
+    {% if sync_status.last_error_message %}
+    <p class="sub" style="margin: 0;">Last error: {{ sync_status.last_error_message }}</p>
+    {% endif %}
+    <p class="sub" style="margin: 0;">Sign-ins processed last run: {{ sync_status.last_sign_ins_processed if sync_status.last_sign_ins_processed is not none else "—" }}</p>
+    {% else %}
+    <p class="sub">No sync history yet.</p>
+    {% endif %}
+</div>
+
+<div class="pane">
+    <div class="ttl">Sign-in Activity</div>
+    <p class="sub" style="margin: 0;">
+        Successful: <span class="mono">{{ sign_in_counts.successful }}</span> &middot;
+        Failed: <span class="mono">{{ sign_in_counts.failed }}</span> &middot;
+        Total: <span class="mono">{{ sign_in_counts.total }}</span>
+    </p>
+    <div style="overflow-x: auto;">
+        <table class="table">
+            <thead><tr><th>Day</th><th>Successful</th><th>Failed</th></tr></thead>
+            <tbody>
+            {% for d in daily_sign_ins %}
+                <tr><td class="mono">{{ d.day }}</td><td>{{ d.successful }}</td><td>{{ d.failed }}</td></tr>
+            {% else %}
+                <tr class="empty-row"><td colspan="3">No sign-in activity recorded.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="pane">
+    <div class="ttl">Breach Exposure</div>
+    <p class="sub" style="margin: 0;">
+        Employees whose email appears in a known third-party data breach, checked daily.
+        {% if breach_exposures %}<span class="mono">{{ breach_exposures | length }}</span> exposed.{% endif %}
+    </p>
+    <div style="overflow-x: auto;">
+        <table class="table">
+            <thead><tr><th>Email</th><th>Breaches</th><th>First Detected</th><th>Last Checked</th></tr></thead>
+            <tbody>
+            {% for b in breach_exposures %}
+                <tr>
+                    <td class="mono">{{ b.email }}</td>
+                    <td>{{ b.breach_names | join(", ") }}</td>
+                    <td class="mono">{{ b.first_detected_at or "—" }}</td>
+                    <td class="mono">{{ b.last_checked_at }}</td>
+                </tr>
+            {% else %}
+                <tr class="empty-row"><td colspan="4">No breach exposure found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="pane">
+    <div class="section-head">
+        <div class="ttl">Recent Alerts</div>
+        <div class="spacer"></div>
+        <form class="filter-bar" method="get">
+            <select class="input" name="severity">
+                <option value="">All severities</option>
+                <option value="HIGH" {% if selected_severity == "HIGH" %}selected{% endif %}>High</option>
+                <option value="MEDIUM" {% if selected_severity == "MEDIUM" %}selected{% endif %}>Medium</option>
+                <option value="LOW" {% if selected_severity == "LOW" %}selected{% endif %}>Low</option>
+            </select>
+            <select class="input" name="since">
+                <option value="">All time</option>
+                <option value="24h" {% if selected_since == "24h" %}selected{% endif %}>Last 24h</option>
+                <option value="7d" {% if selected_since == "7d" %}selected{% endif %}>Last 7d</option>
+                <option value="30d" {% if selected_since == "30d" %}selected{% endif %}>Last 30d</option>
+            </select>
+            <button class="btn btn-primary" type="submit">Filter</button>
+        </form>
+    </div>
+    <div style="overflow-x: auto;">
+        <table class="table">
+            <thead><tr><th>Type</th><th>Severity</th><th>Reason</th><th>User</th><th>Detected</th></tr></thead>
+            <tbody>
+            {% for a in alerts %}
+                <tr>
+                    <td>{{ a.detection_type }}</td>
+                    <td>{{ m.severity_chip(a.severity) }}</td>
+                    <td>{{ a.reason }}</td>
+                    <td class="mono">{{ a.user_principal_name or "—" }}</td>
+                    <td class="mono">{{ a.detected_at }}</td>
+                </tr>
+            {% else %}
+                <tr class="empty-row"><td colspan="5">No alerts found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="pane">
+    <div class="ttl">Recent Sign-ins</div>
+    <div style="overflow-x: auto;">
+        <table class="table">
+            <thead><tr><th>User</th><th>Result</th><th>Client App</th><th>Location</th><th>Time</th></tr></thead>
+            <tbody>
+            {% for s in recent_sign_ins %}
+                <tr>
+                    <td class="mono">{{ s.user_principal_name or "—" }}</td>
+                    <td>{{ m.result_chip(s.was_successful) }}</td>
+                    <td>{{ s.client_app_used or "—" }}</td>
+                    <td>{{ s.state or "—" }}, {{ s.country or "—" }}</td>
+                    <td class="mono">{{ s.occurred_at }}</td>
+                </tr>
+            {% else %}
+                <tr class="empty-row"><td colspan="5">No sign-ins recorded.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

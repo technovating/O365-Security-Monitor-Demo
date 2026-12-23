@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in - O365 Security Monitor</title>
+    <style>
+        /* No external font/CDN requests on the login page by design (matches
+           the rest of the dashboard, which is already zero-external-dependency)
+           -- a system-font stack stands in for the mockup's Barlow/Barlow
+           Condensed. */
+        :root {
+            --accent: #94bce3;
+            --accent-strong: #5980a6;
+            --ink: #f2f2f3;
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; }
+        body {
+            font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+            background: #1d2d3d;
+        }
+        .screen { position: relative; min-height: 100vh; overflow: hidden; }
+        .bg { position: absolute; inset: 0; }
+        .bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .bg::after {
+            content: ""; position: absolute; inset: 0;
+            background: var(--accent); mix-blend-mode: color;
+        }
+        .scrim {
+            position: absolute; inset: 0;
+            background: linear-gradient(150deg, rgba(29,45,61,.76), rgba(29,45,61,.4));
+        }
+        .frame {
+            position: relative; min-height: 100vh; padding: 40px 48px;
+            display: flex; flex-direction: column; gap: 24px;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); }
+        .brand img { height: 44px; width: auto; display: block; }
+        .brand span { font-size: 17px; font-weight: 600; letter-spacing: .04em; }
+        .mid { flex: 1; display: grid; place-items: center; }
+        .glass {
+            width: 400px; max-width: 100%; padding: 40px 36px;
+            border-radius: 20px; color: var(--ink);
+            background: rgba(242, 242, 243, .08);
+            border: 1px solid rgba(242, 242, 243, .28);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, .4);
+            backdrop-filter: blur(16px) saturate(115%);
+            -webkit-backdrop-filter: blur(16px) saturate(115%);
+        }
+        .kicker {
+            font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+            color: rgba(242, 242, 243, .7); margin-bottom: 10px;
+        }
+        .glass h1 { margin: 0 0 6px; font-size: 30px; font-weight: 600; }
+        .lede { font-size: 13.5px; margin: 0 0 26px; color: rgba(242, 242, 243, .7); }
+        .error {
+            font-size: 13px; margin: 0 0 20px; padding: 8px 12px;
+            border-radius: 8px; background: rgba(255, 59, 48, .18); color: #ff8a80;
+        }
+        .stack { display: flex; flex-direction: column; gap: 16px; }
+        .field label {
+            display: block; font-size: 12px; margin-bottom: 6px;
+            color: rgba(242, 242, 243, .8);
+        }
+        .input {
+            width: 100%; min-height: 42px; padding: 8px 14px; font: inherit; font-size: 14px;
+            color: var(--ink); background: rgba(242, 242, 243, .1);
+            border: 1px solid rgba(242, 242, 243, .32); border-radius: 999px;
+        }
+        .input::placeholder { color: rgba(242, 242, 243, .45); }
+        .input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .btn-primary {
+            width: 100%; margin-top: 24px; min-height: 44px; padding-inline: 26px;
+            border-radius: 999px; border: none; cursor: pointer;
+            font-size: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+            background: var(--accent-strong); color: var(--ink);
+        }
+        .btn-primary:hover { background: var(--accent); }
+        .note {
+            margin-top: 22px; display: flex; gap: 7px; align-items: center; justify-content: center;
+            font-size: 11px; color: rgba(242, 242, 243, .6);
+        }
+        .note i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+        @media (max-width: 560px) {
+            .frame { padding: 24px 20px; }
+            .glass { padding: 30px 24px; }
+            .glass h1 { font-size: 26px; }
+        }
+    </style>
+</head>
+<body>
+<div class="screen">
+    <div class="scrim"></div>
+
+    <div class="frame">
+        <div class="brand">
+            <span>Security Monitor</span>
+        </div>
+
+        <div class="mid">
+            <form class="glass" method="post" action="/login">
+                <div class="kicker">Access control</div>
+                <h1>Sign in</h1>
+                <p class="lede">Use your dashboard credentials to continue. Sessions stay signed in for 8 hours.</p>
+
+                {% if error %}
+                <p class="error">{{ error }}</p>
+                {% endif %}
+
+                <input type="hidden" name="next" value="{{ next_path }}">
+                <div class="stack">
+                    <div class="field">
+                        <label for="username">Username</label>
+                        <input class="input" id="username" name="username" type="text" autocomplete="username" required autofocus>
+                    </div>
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+                    </div>
+                </div>
+
+                <button class="btn-primary" type="submit">Sign in</button>
+
+                <div class="note"><i></i>Monitored environment</div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

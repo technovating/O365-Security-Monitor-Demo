@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}O365 Security Monitor{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="shell">
+        <aside class="sidebar">
+            <a class="sidebar-brand" href="/">
+                <span>Security Monitor</span>
+            </a>
+
+            <nav class="navlist">
+                <a class="navitem {{ 'on' if active == 'overview' }}" href="/">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+                    Overview
+                </a>
+                <a class="navitem {{ 'on' if active == 'alerts' }}" href="/alerts">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path></svg>
+                    Alerts
+                </a>
+                <a class="navitem {{ 'on' if active == 'tenants' }}" href="/tenants">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="7"></rect><rect x="3" y="13" width="18" height="7"></rect></svg>
+                    Tenants
+                </a>
+                <a class="navitem {{ 'on' if active == 'map' }}" href="/map">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 2.5 3.8 5.7 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.7-3.8-9S9.5 5.5 12 3z"></path></svg>
+                    Map
+                </a>
+                <a class="navitem {{ 'on' if active == 'travel' }}" href="/travel-exceptions">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="1"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+                    Travel Exceptions
+                </a>
+                <a class="navitem {{ 'on' if active == 'notifications' }}" href="/notifications">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6z"></path><path d="M9.5 19a2.5 2.5 0 0 0 5 0"></path></svg>
+                    Notifications
+                </a>
+            </nav>
+
+            <div class="pane sidebar-foot">
+                <div class="ttl">Signed in</div>
+                <div class="user-row">
+                    <span class="mono" style="font-size: 12.5px;">{{ request.session.get("dashboard_user", "—") }}</span>
+                    <form method="post" action="/logout">
+                        <button class="btn btn-ghost" type="submit">Log out</button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <h1>{% block page_title %}{% endblock %}</h1>
+                <div class="topbar-actions">{% block topbar_actions %}{% endblock %}</div>
+            </header>
+            <main class="content">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

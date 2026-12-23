@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+*.log
+security_report.txt
+sync_state.json
+dashboard/notification_settings.json

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Travel Exceptions - O365 Security Monitor{% endblock %}
+{% block page_title %}Travel Exceptions{% endblock %}
+{% block content %}
+
+<p class="sub">Suppresses LOCATION_MISMATCH / UNKNOWN_LOCATION alerts only, for one user, for a set date range. Legacy auth, failed-login-burst, and impossible-travel alerts are never suppressed. Leave State/Country blank to exempt any location (e.g. a trip with several stops); set one or both to narrow the exemption to sign-ins from that specific location only.</p>
+
+{% if error %}
+<div class="chip chip-crit" style="text-transform: none; letter-spacing: normal;">{{ error }}</div>
+{% endif %}
+
+<div class="pane">
+    <div class="ttl">Add exception</div>
+    <form class="filter-bar" method="post" action="/travel-exceptions">
+        <select class="input" name="tenant_id" required>
+            <option value="">Select tenant&hellip;</option>
+            {% for t in tenant_options %}
+            <option value="{{ t.id }}">{{ t.name }}</option>
+            {% endfor %}
+        </select>
+        <input class="input" name="user_principal_name" type="email" placeholder="user@company.com" required>
+        <input class="input" name="start_date" type="date" required>
+        <input class="input" name="end_date" type="date" required>
+        <input class="input" name="state" type="text" placeholder="State (optional, any if blank)">
+        <input class="input" name="country" type="text" placeholder="Country (optional, any if blank)">
+        <input class="input" name="reason" type="text" placeholder="Reason (optional)">
+        <input class="input" name="created_by" type="text" placeholder="Added by (optional)">
+        <button class="btn btn-primary" type="submit">Add exception</button>
+    </form>
+</div>
+
+<div class="pane">
+    <div style="overflow-x: auto;">
+        <table class="table">
+            <thead>
+                <tr><th>Tenant</th><th>User</th><th>Start</th><th>End</th><th>Location</th><th>Reason</th><th>Added by</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for e in exceptions %}
+                <tr>
+                    <td><a href="/tenants/{{ e.tenant_id }}">{{ e.tenant_name }}</a></td>
+                    <td class="mono">{{ e.user_principal_name }}</td>
+                    <td class="mono">{{ e.start_date }}</td>
+                    <td class="mono">{{ e.end_date }}</td>
+                    <td>
+                        {% if e.state or e.country %}
+                            {{ [e.state, e.country] | select | join(", ") }}
+                        {% else %}
+                            Any
+                        {% endif %}
+                    </td>
+                    <td>{{ e.reason or "—" }}</td>
+                    <td>{{ e.created_by or "—" }}</td>
+                    <td>
+                        <form method="post" action="/travel-exceptions/{{ e.id }}/delete">
+                            <button class="btn btn-danger" type="submit">End exception</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr class="empty-row"><td colspan="8">No travel exceptions.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

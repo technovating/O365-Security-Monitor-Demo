@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Map - O365 Security Monitor{% endblock %}
+{% block page_title %}Alert Map{% endblock %}
+{% block topbar_actions %}
+<form class="filter-bar" method="get">
+    <select class="input" name="tenant_id">
+        <option value="">All tenants</option>
+        {% for t in tenant_options %}
+        <option value="{{ t.id }}" {% if selected_tenant_id == t.id %}selected{% endif %}>{{ t.name }}</option>
+        {% endfor %}
+    </select>
+    <select class="input" name="severity">
+        <option value="">All severities</option>
+        <option value="HIGH" {% if selected_severity == "HIGH" %}selected{% endif %}>High</option>
+        <option value="MEDIUM" {% if selected_severity == "MEDIUM" %}selected{% endif %}>Medium</option>
+        <option value="LOW" {% if selected_severity == "LOW" %}selected{% endif %}>Low</option>
+    </select>
+    <select class="input" name="since">
+        <option value="">All time</option>
+        <option value="24h" {% if selected_since == "24h" %}selected{% endif %}>Last 24h</option>
+        <option value="7d" {% if selected_since == "7d" %}selected{% endif %}>Last 7d</option>
+        <option value="30d" {% if selected_since == "30d" %}selected{% endif %}>Last 30d</option>
+    </select>
+    <button class="btn btn-primary" type="submit">Filter</button>
+</form>
+{% endblock %}
+{% block content %}
+
+<p class="sub">
+    Alerts are plotted at their state (or, if no state was recorded, their country) --
+    Graph sign-in data has no exact coordinates, so alerts sharing a location share one marker,
+    sized by how many landed there.
+</p>
+
+<div class="pane">
+    <div class="map-box"><div id="map" style="height: 560px;"></div></div>
+    <div class="legend">
+        <span><span class="dot crit"></span>High</span>
+        <span><span class="dot hi"></span>Medium</span>
+        <span><span class="dot low"></span>Low</span>
+        {% if skipped %}
+        <span>&mdash; {{ skipped }} alert{{ "s" if skipped != 1 else "" }} had no resolvable location and aren't shown</span>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="/static/vendor/leaflet.css">
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/vendor/leaflet.js"></script>
+<script>
+    const points = {{ points | tojson }};
+    const severityColor = { HIGH: "#f0a6a6", MEDIUM: "#f2a35c", LOW: "#e6d97a" };
+
+    const map = L.map("map").setView([39.5, -98.35], 4);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19,
+    }).addTo(map);
+
+    for (const p of points) {
+        L.circleMarker([p.lat, p.lon], {
+            radius: 6 + Math.sqrt(p.count) * 4,
+            color: severityColor[p.severity] || "#8fa3bf",
+            fillColor: severityColor[p.severity] || "#8fa3bf",
+            fillOpacity: 0.55,
+            weight: 1,
+        })
+            .addTo(map)
+            .bindPopup(`<strong>${p.label}</strong><br>${p.severity} &middot; ${p.count} alert${p.count === 1 ? "" : "s"}`);
+    }
+</script>
+{% endblock %}

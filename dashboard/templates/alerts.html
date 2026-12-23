@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Alerts - O365 Security Monitor{% endblock %}
+{% block page_title %}Alerts <span class="sub">&middot; all tenants</span>{% endblock %}
+{% block topbar_actions %}
+<form class="filter-bar" method="get">
+    <select class="input" name="tenant_id">
+        <option value="">All tenants</option>
+        {% for t in tenant_options %}
+        <option value="{{ t.id }}" {% if selected_tenant_id == t.id %}selected{% endif %}>{{ t.name }}</option>
+        {% endfor %}
+    </select>
+    <select class="input" name="severity">
+        <option value="">All severities</option>
+        <option value="HIGH" {% if selected_severity == "HIGH" %}selected{% endif %}>High</option>
+        <option value="MEDIUM" {% if selected_severity == "MEDIUM" %}selected{% endif %}>Medium</option>
+        <option value="LOW" {% if selected_severity == "LOW" %}selected{% endif %}>Low</option>
+    </select>
+    <select class="input" name="since">
+        <option value="">All time</option>
+        <option value="24h" {% if selected_since == "24h" %}selected{% endif %}>Last 24h</option>
+        <option value="7d" {% if selected_since == "7d" %}selected{% endif %}>Last 7d</option>
+        <option value="30d" {% if selected_since == "30d" %}selected{% endif %}>Last 30d</option>
+    </select>
+    <button class="btn btn-primary" type="submit">Filter</button>
+</form>
+{% endblock %}
+{% block content %}
+
+<div class="pane">
+    <div style="overflow-x: auto;">
+        <table class="table">
+            <thead><tr><th>Tenant</th><th>Type</th><th>Severity</th><th>Reason</th><th>User</th><th>Detected</th></tr></thead>
+            <tbody>
+            {% for a in alerts %}
+                <tr>
+                    <td><a href="/tenants/{{ a.tenant_id }}">{{ a.tenant_name }}</a></td>
+                    <td>{{ a.detection_type }}</td>
+                    <td>{{ m.severity_chip(a.severity) }}</td>
+                    <td>{{ a.reason }}</td>
+                    <td class="mono">{{ a.user_principal_name or "—" }}</td>
+                    <td class="mono">{{ a.detected_at }}</td>
+                </tr>
+            {% else %}
+                <tr class="empty-row"><td colspan="6">No alerts found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

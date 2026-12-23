@@ -1,0 +1,35 @@
+{# Shared chip renderers so every table/pane maps the same severity/status
+   value to the same chip class -- one place to update if a new severity or
+   sync status ever gets added. #}
+
+{% macro severity_chip(severity) -%}
+    {%- if severity == "HIGH" -%}
+        <span class="chip chip-crit">{{ severity }}</span>
+    {%- elif severity == "MEDIUM" -%}
+        <span class="chip chip-hi">{{ severity }}</span>
+    {%- elif severity == "LOW" -%}
+        <span class="chip chip-low">{{ severity }}</span>
+    {%- elif severity -%}
+        <span class="chip chip-lo">{{ severity }}</span>
+    {%- else -%}
+        <span class="chip chip-lo">&mdash;</span>
+    {%- endif -%}
+{%- endmacro %}
+
+{% macro sync_chip(status) -%}
+    {%- if status == "SUCCESS" -%}
+        <span class="chip chip-ok">{{ status }}</span>
+    {%- elif status -%}
+        <span class="chip chip-crit">{{ status }}</span>
+    {%- else -%}
+        <span class="chip chip-lo">Not yet synced</span>
+    {%- endif -%}
+{%- endmacro %}
+
+{% macro result_chip(was_successful) -%}
+    {%- if was_successful -%}
+        <span class="chip chip-ok">Success</span>
+    {%- else -%}
+        <span class="chip chip-crit">Failed</span>
+    {%- endif -%}
+{%- endmacro %}

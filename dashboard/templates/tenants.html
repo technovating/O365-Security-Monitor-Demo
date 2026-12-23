@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Tenants - O365 Security Monitor{% endblock %}
+{% block page_title %}Tenants{% endblock %}
+{% block content %}
+
+<div class="pane">
+    <div style="overflow-x: auto;">
+        <table class="table">
+            <thead>
+                <tr><th>Name</th><th>Status</th><th>Last Attempt</th><th>Last Success</th></tr>
+            </thead>
+            <tbody>
+                {% for t in tenants %}
+                <tr>
+                    <td><a href="/tenants/{{ t.id }}">{{ t.name }}</a></td>
+                    <td>{{ m.sync_chip(t.last_attempt_status) }}</td>
+                    <td class="mono">{{ t.last_attempt_at or "—" }}</td>
+                    <td class="mono">{{ t.last_success_at or "—" }}</td>
+                </tr>
+                {% else %}
+                <tr class="empty-row"><td colspan="4">No tenants found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

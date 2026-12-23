@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Overview - O365 Security Monitor{% endblock %}
+{% block page_title %}Overview{% endblock %}
+{% block content %}
+
+<div class="grid grid-kpi">
+    <div class="pane">
+        <div class="ttl">Total Tenants</div>
+        <div class="kpi-value">{{ stats.total_tenants }}</div>
+    </div>
+    <div class="pane">
+        <div class="ttl">Unhealthy Tenants</div>
+        <div class="kpi-value {{ 'warn' if stats.unhealthy_tenants > 0 }}">{{ stats.unhealthy_tenants }}</div>
+    </div>
+    <div class="pane">
+        <div class="ttl">Alerts &middot; 24h</div>
+        <div class="kpi-value">{{ stats.alerts_24h }}</div>
+    </div>
+    <div class="pane">
+        <div class="ttl">Alerts &middot; 7d</div>
+        <div class="kpi-value">{{ stats.alerts_7d }}</div>
+    </div>
+    <div class="pane">
+        <div class="ttl">Sign-ins Today</div>
+        <div class="kpi-value">{{ stats.sign_ins_today }}</div>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <div class="pane">
+        <div class="section-head">
+            <div class="ttl">Attack origins &middot; last 7 days</div>
+            <div class="spacer"></div>
+            <a class="sub" href="/map">Open full map &rarr;</a>
+        </div>
+        <div class="map-box"><div id="mini-map" style="height: 240px;"></div></div>
+        <div class="legend">
+            <span><span class="dot crit"></span>High</span>
+            <span><span class="dot hi"></span>Medium</span>
+            <span><span class="dot lo"></span>Low</span>
+        </div>
+    </div>
+
+    <div class="pane">
+        <div class="ttl">Severity mix &middot; last 7 days</div>
+        {% set total = severity_breakdown.HIGH + severity_breakdown.MEDIUM + severity_breakdown.LOW %}
+        <div class="bar-row">
+            <div class="bar-label"><span>High</span><span class="mono">{{ severity_breakdown.HIGH }}</span></div>
+            <div class="bar-track"><div class="bar-fill crit" style="width: {{ (severity_breakdown.HIGH / total * 100) if total else 0 }}%"></div></div>
+        </div>
+        <div class="bar-row">
+            <div class="bar-label"><span>Medium</span><span class="mono">{{ severity_breakdown.MEDIUM }}</span></div>
+            <div class="bar-track"><div class="bar-fill hi" style="width: {{ (severity_breakdown.MEDIUM / total * 100) if total else 0 }}%"></div></div>
+        </div>
+        <div class="bar-row">
+            <div class="bar-label"><span>Low</span><span class="mono">{{ severity_breakdown.LOW }}</span></div>
+            <div class="bar-track"><div class="bar-fill lo" style="width: {{ (severity_breakdown.LOW / total * 100) if total else 0 }}%"></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="pane">
+    <div class="section-head">
+        <div class="ttl">Live alert feed</div>
+        <div class="spacer"></div>
+        <a class="sub" href="/alerts">Open queue &rarr;</a>
+    </div>
+    <div style="overflow-x: auto;">
+        <table class="table">
+            <thead><tr><th>Detected</th><th>Severity</th><th>Type</th><th>Tenant</th><th>User</th></tr></thead>
+            <tbody>
+            {% for a in recent_alerts %}
+                <tr>
+                    <td class="mono">{{ a.detected_at }}</td>
+                    <td>{{ m.severity_chip(a.severity) }}</td>
+                    <td>{{ a.detection_type }}</td>
+                    <td><a href="/tenants/{{ a.tenant_id }}">{{ a.tenant_name }}</a></td>
+                    <td class="mono">{{ a.user_principal_name or "—" }}</td>
+                </tr>
+            {% else %}
+                <tr class="empty-row"><td colspan="5">No alerts yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="/static/vendor/leaflet.css">
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/vendor/leaflet.js"></script>
+<script>
+    const points = {{ map_points | tojson }};
+    const severityColor = { HIGH: "#f0a6a6", MEDIUM: "#f2a35c", LOW: "#e6d97a" };
+
+    const miniMap = L.map("mini-map", { zoomControl: false, attributionControl: false }).setView([39.5, -98.35], 3);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(miniMap);
+
+    for (const p of points) {
+        L.circleMarker([p.lat, p.lon], {
+            radius: 5 + Math.sqrt(p.count) * 3,
+            color: severityColor[p.severity] || "#8fa3bf",
+            fillColor: severityColor[p.severity] || "#8fa3bf",
+            fillOpacity: 0.55,
+            weight: 1,
+        }).addTo(miniMap);
+    }
+</script>
+{% endblock %}
